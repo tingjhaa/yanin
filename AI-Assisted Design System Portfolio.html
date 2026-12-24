@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI-Assisted Design System & Product Workflow — โบว์ ญาณิน</title>
+<meta name="description" content="Portfolio Case Study โดย โบว์ ญาณิน (Product Designer / Lead UX/UI Designer) สรุปกระบวนการสร้าง Design System ด้วย AI Agents, Figma MCP, Skills และ Dev Handoff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     Design Tokens (Stripe / Linear / Motion-inspired)
+     ========================================================= */
+  :root {
+    color-scheme: dark;
+    --bg: #020617;
+    --surface: #0f172a;
+    --surface-2: #162036;
+    --border: rgba(148, 163, 184, 0.22);
+    --border-strong: rgba(148, 163, 184, 0.38);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --brand: #3b5bfd;
+    --brand-soft: rgba(59, 91, 253, 0.16);
+    --up: #4ade80;
+    --up-soft: rgba(74, 222, 128, 0.14);
+    --warn: #fbbf24;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: rgba(15, 23, 42, 0.12);
+    --border-strong: rgba(15, 23, 42, 0.22);
+    --text: #0f172a;
+    --muted: #475569;
+    --brand: #3b5bfd;
+    --brand-soft: rgba(59, 91, 253, 0.10);
+    --up: #15803d;
+    --up-soft: rgba(21, 128, 61, 0.10);
+    --warn: #b45309;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Sans Thai Looped", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .brand-mark {
+    font-family: "Anuphan", "IBM Plex Sans Thai Looped", system-ui, sans-serif;
+    margin: 0;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  .container {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* =========================================================
+     Sticky Navigation Bar
+     ========================================================= */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    padding: 8px 0;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 0 4px var(--brand-soft);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+
+  .nav-links a {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    transition: color 150ms ease, background 150ms ease;
+  }
+  .nav-links a:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .theme-btn {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    min-height: 40px;
+    padding: 6px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 150ms ease, border-color 150ms ease;
+  }
+  .theme-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+  /* =========================================================
+     Hero Header
+     ========================================================= */
+  .hero {
+    padding: 72px 0 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: -120px auto auto 50%;
+    transform: translateX(-50%);
+    width: min(820px, 120vw);
+    height: 340px;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand) 22%, transparent), transparent 68%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--up);
+    background: var(--up-soft);
+    border: 1px solid color-mix(in srgb, var(--up) 35%, transparent);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-size: clamp(30px, 5vw, 52px);
+    font-weight: 700;
+    max-width: 18ch;
+    margin-bottom: 16px;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.2vw, 19px);
+    color: var(--muted);
+    max-width: 62ch;
+    margin: 0 0 28px;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .hero-meta strong { color: var(--text); font-weight: 600; }
+
+  /* =========================================================
+     Section Structure
+     ========================================================= */
+  section {
+    padding: 56px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .sec-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 28px;
+    max-width: 68ch;
+  }
+
+  .sec-num {
+    font-family: "Anuphan", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--brand);
+    text-transform: uppercase;
+  }
+
+  .sec-head h2 {
+    font-size: clamp(22px, 3.2vw, 32px);
+    font-weight: 700;
+  }
+
+  .sec-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* =========================================================
+     Pipeline Diagram (Section 1)
+     ========================================================= */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .pipe-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pipe-step .step-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pipe-step h3 {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .pipe-step p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .pipe-step.highlight {
+    border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+    background: linear-gradient(180deg, var(--brand-soft), var(--surface));
+  }
+
+  /* Agent Cards */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 180ms ease, transform 180ms ease;
+  }
+
+  .card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-family: "Anuphan", sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .card h3 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .card .role {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand);
+    margin-top: -6px;
+  }
+
+  .card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .card ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    font-size: 13.5px;
+    color: var(--muted);
+    display: grid;
+    gap: 4px;
+  }
+
+  /* =========================================================
+     Bento Grid (Section 2: Core Skills)
+     ========================================================= */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 720px) {
+    .bento { grid-template-columns: 1fr; }
+  }
+
+  .bento-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bento-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .skill-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--up);
+    background: var(--up-soft);
+    border: 1px solid color-mix(in srgb, var(--up) 35%, transparent);
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .tag {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  /* =========================================================
+     Prompt Framework & Audit Checklist (Section 3)
+     ========================================================= */
+  .prompt-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .pf-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .pf-arrow {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .code-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .copy-btn {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-height: 32px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+  .copy-btn:hover { border-color: var(--brand); }
+
+  pre {
+    margin: 0;
+    padding: 18px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  /* Interactive Checklist */
+  .audit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+
+  .audit-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .audit-count {
+    font-family: "Anuphan", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--up);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--brand), var(--up));
+    transition: width 220ms ease;
+  }
+
+  .checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 10px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: pointer;
+    min-height: 44px;
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+
+  .check-item:has(input:checked) {
+    border-color: color-mix(in srgb, var(--up) 50%, transparent);
+    background: var(--up-soft);
+  }
+
+  .check-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--up);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .check-item strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+
+  .check-item span {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Dev Handoff Grid */
+  .handoff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .handoff-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+  }
+
+  .handoff-card h4 {
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .handoff-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .repo-tree {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 8px 0 0;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* =========================================================
+     Footer
+     ========================================================= */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 36px 0 48px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .gh-tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 48px 0 36px; }
+    section { padding: 40px 0; }
+    .audit-card, .bento-card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary Navigation">
+  <div class="container nav-inner">
+    <a href="#top" class="brand-mark">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Bow Yanin · Portfolio</span>
+    </a>
+    <div class="nav-links">
+      <a href="#section-1">1. MCP & AI Agents</a>
+      <a href="#section-2">2. Core Skills</a>
+      <a href="#section-3">3. Prompt & Audit</a>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn" aria-pressed="true">
+      <span id="themeIcon" aria-hidden="true">☾</span>
+      <span id="themeText">Dark</span>
+    </button>
+  </div>
+</nav>
+
+<main id="top" class="container">
+  <!-- Hero Header -->
+  <header class="hero">
+    <div class="eyebrow">● Case Study · 2026</div>
+    <h1>AI-Assisted Design System &amp; Product Workflow</h1>
+    <p class="hero-sub">
+      Portfolio Case Study โดย <strong>โบว์ ญาณิน</strong> (Product Designer / Lead UX/UI Designer) — สรุปแนวทางการเชื่อมโยง Figma Design System เข้ากับ AI Agents ผ่าน MCP พร้อมระบบ Skills และการตรวจสอบคุณภาพก่อนส่งมอบงานให้ทีมพัฒนา
+    </p>
+    <div class="hero-meta">
+      <div><strong>Role:</strong> Product Designer / Lead UX/UI</div>
+      <div><strong>Focus:</strong> Design Systems, Agentic UI Workflow, Handoff</div>
+      <div><strong>Domain Example:</strong> Streaming / TFEX Trading Prototype</div>
+    </div>
+  </header>
+
+  <!-- Section 1: MCP & AI Agents -->
+  <section id="section-1" aria-labelledby="h-sec1">
+    <div class="sec-head">
+      <span class="sec-num">Section 01</span>
+      <h2 id="h-sec1">การใช้ Skill, การเชื่อมต่อ MCP กับ Figma และ AI Agent</h2>
+      <p>
+        วาง Pipeline แบบ End-to-End โดยใช้ <strong>Model Context Protocol (MCP)</strong> เป็นสะพานเชื่อมระหว่าง Figma Variables &amp; Tokens กับ AI Agents เพื่อให้การสร้าง UI, การตรวจสอบ Accessibility และการแปลงโค้ดอ้างอิงจาก Single Source of Truth เดียวกัน
+      </p>
+    </div>
+
+    <!-- Visual Pipeline Diagram -->
+    <div class="pipeline" role="list" aria-label="AI-Assisted Design System Pipeline">
+      <div class="pipe-step" role="listitem">
+        <span class="step-tag">Step 01 · Source</span>
+        <h3>Figma Design System</h3>
+        <p>Variables, Color/Type/Spacing Tokens, Auto-layout และ Component Variants</p>
+      </div>
+      <div class="pipe-step highlight" role="listitem">
+        <span class="step-tag">Step 02 · Bridge</span>
+        <h3>MCP Server</h3>
+        <p>ดึงโครงสร้าง, สไตล์ และ Token Context จาก Figma ให้ AI อ่านได้อย่างแม่นยำ</p>
+      </div>
+      <div class="pipe-step" role="listitem">
+        <span class="step-tag">Step 03 · Agents</span>
+        <h3>Claude · Grok · Codex</h3>
+        <p>ออกแบบ UI, วิเคราะห์ Edge Case, สร้าง Token JSON/CSS และ Refactor โค้ด</p>
+      </div>
+      <div class="pipe-step" role="listitem">
+        <span class="step-tag">Step 04 · Output</span>
+        <h3>Interactive Prototype</h3>
+        <p>HTML / React / SwiftUI ต้นแบบที่กดทดสอบ State จริงและสลับ Dark/Light ได้</p>
+      </div>
+      <div class="pipe-step" role="listitem">
+        <span class="step-tag">Step 05 · Delivery</span>
+        <h3>GitHub Handoff</h3>
+        <p>Commit ไฟล์ Token, Spec Matrix และ Prototype ขึ้น GitHub Pages ให้ทีม Dev</p>
+      </div>
+    </div>
+
+    <!-- AI Agents Cards -->
+    <div class="grid-3">
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">C</div>
+        <h3>Claude AI</h3>
+        <span class="role">Architecture · Tokens · Interactive Prototypes</span>
+        <p>ใช้เป็น Agent หลักในการวางโครงสร้าง Design System และสร้างต้นแบบที่โต้ตอบได้จริง</p>
+        <ul>
+          <li>สรุป Design Tokens เป็น JSON และ CSS Custom Properties</li>
+          <li>ทำ Accessibility &amp; Contrast Audit ตามมาตรฐาน WCAG</li>
+          <li>สร้าง Standalone HTML Prototype (เช่น หน้าซื้อขายอนุพันธ์ TFEX)</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">G</div>
+        <h3>Grok Bot</h3>
+        <span class="role">Rapid Exploration · Copy · Edge Cases</span>
+        <p>ใช้สำรวจทางเลือก UI และค้นหาสถานการณ์การใช้งานที่อาจถูกมองข้ามอย่างรวดเร็ว</p>
+        <ul>
+          <li>เปรียบเทียบตัวเลือก Component เช่น Segmented Control 3 สไตล์</li>
+          <li>ปรับ UX Writing / Microcopy ภาษาไทยให้กระชับและชัดเจน</li>
+          <li>ช่วยคิด Edge Case สำหรับฟอร์มที่ซับซ้อนและสถานะ Error</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">X</div>
+        <h3>Codex (Cordex)</h3>
+        <span class="role">Code Generation · Tailwind v4 · Refactoring</span>
+        <p>ใช้แปลงงานออกแบบเป็นโค้ดพร้อมส่งต่อ และจัดระเบียบโครงสร้าง Component ให้อัตโนมัติ</p>
+        <ul>
+          <li>แปลง Semantic Tokens เป็น Tailwind CSS v4 <code>@theme</code></li>
+          <li>Refactor CSS ที่ซ้ำซ้อนและตรวจสอบความสม่ำเสมอของชื่อตัวแปร</li>
+          <li>จัดเตรียม Repository Structure สำหรับขึ้น GitHub Pages</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 2: Core Skills -->
+  <section id="section-2" aria-labelledby="h-sec2">
+    <div class="sec-head">
+      <span class="sec-num">Section 02</span>
+      <h2 id="h-sec2">Skill หลักที่ใช้สร้าง Design System</h2>
+      <p>
+        แบ่งความเชี่ยวชาญออกเป็น 4 Skill หลัก เพื่อให้ระบบออกแบบมีทั้งรากฐานทางเทคนิค ความสวยงามแบบมินิมอล ความเข้ากันได้บน Native Mobile และการปรับปรุง Workflow อย่างต่อเนื่อง
+      </p>
+    </div>
+
+    <div class="bento">
+      <article class="bento-card">
+        <div class="bento-head">
+          <h3>UI UX Pro Max</h3>
+          <span class="skill-pill">System Foundation</span>
+        </div>
+        <p>วางสถาปัตยกรรม Design System ตั้งแต่ระดับ Primitive ไปจนถึง Semantic Tokens ครอบคลุมชุดสี, Typography Hierarchy, Spacing Scale (4/8/12/16/24/32) และการคำนวณ Contrast Ratio ตามเกณฑ์ WCAG AA/AAA</p>
+        <div class="tags">
+          <span class="tag">Design Tokens</span>
+          <span class="tag">WCAG AA/AAA</span>
+          <span class="tag">Typography Scale</span>
+          <span class="tag">Spacing 4pt Grid</span>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-head">
+          <h3>Impeccable Main</h3>
+          <span class="skill-pill">Visual Craft</span>
+        </div>
+        <p>ยกระดับความประณีตด้าน Visual Polish และ Layout Discipline ในสไตล์มินิมอลที่ได้รับแรงบันดาลใจจาก Stripe, Linear และ Motion ลดความซ้ำซ้อนของกรอบและสัญลักษณ์ ใส่ Micro-interactions ที่ลื่นไหลและ Responsive ทุกขนาดจอ</p>
+        <div class="tags">
+          <span class="tag">Minimalist Craft</span>
+          <span class="tag">Layout Discipline</span>
+          <span class="tag">Micro-interactions</span>
+          <span class="tag">Responsive UI</span>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-head">
+          <h3>SwiftUI</h3>
+          <span class="skill-pill">Native Mobile</span>
+        </div>
+        <p>เชื่อมโยงแนวคิด Design System เข้ากับ Native iOS Pattern เพื่อให้ Semantic Tokens, Dark/Light Mode Parity, Dynamic Type และขนาด Touch Target ขั้นต่ำ 44×44pt ทำงานสอดคล้องกันทั้งบน Web และ Mobile App</p>
+        <div class="tags">
+          <span class="tag">Native Patterns</span>
+          <span class="tag">Dark/Light Parity</span>
+          <span class="tag">Dynamic Type</span>
+          <span class="tag">44×44pt Touch Target</span>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-head">
+          <h3>Diagnosing Superpowers</h3>
+          <span class="skill-pill">Workflow QA</span>
+        </div>
+        <p>ทำ Evidence-based Workflow Debugging โดยย้อนดู Session/Transcript เพื่อหาจุดที่เกิดงานซ้ำ ขั้นตอนตรวจสอบที่ถูกข้าม หรือ Prompt Bottlenecks แล้วปรับปรุงคำสั่งและ Checklist ให้ระบบทำงานแม่นยำขึ้นในรอบถัดไป</p>
+        <div class="tags">
+          <span class="tag">Session Review</span>
+          <span class="tag">Root-Cause Analysis</span>
+          <span class="tag">Prompt Hardening</span>
+          <span class="tag">Continuous QA</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 3: Prompt Framework, Audit Checklist & Dev Handoff -->
+  <section id="section-3" aria-labelledby="h-sec3">
+    <div class="sec-head">
+      <span class="sec-num">Section 03</span>
+      <h2 id="h-sec3">วิธีการ Prompt, Audit Checklist และ Dev Handoff</h2>
+      <p>
+        ใช้โครงสร้างการเขียน Prompt แบบมีกรอบชัดเจน ร่วมกับ Checklist ตรวจสอบคุณภาพก่อนส่งมอบงาน เพื่อให้ทีม Dev นำไปใช้งานต่อได้ทันทีโดยไม่ต้องตีความซ้ำ
+      </p>
+    </div>
+
+    <!-- Prompt Framework -->
+    <h3 style="font-size:18px; margin-bottom:12px;">Prompt Framework (5 ขั้นตอน)</h3>
+    <div class="prompt-flow" aria-label="Prompt Framework Steps">
+      <span class="pf-chip">1. Context</span>
+      <span class="pf-arrow" aria-hidden="true">→</span>
+      <span class="pf-chip">2. Tokens / Constraints</span>
+      <span class="pf-arrow" aria-hidden="true">→</span>
+      <span class="pf-chip">3. Component States</span>
+      <span class="pf-arrow" aria-hidden="true">→</span>
+      <span class="pf-chip">4. Accessibility &amp; Edge Cases</span>
+      <span class="pf-arrow" aria-hidden="true">→</span>
+      <span class="pf-chip">5. Output Format</span>
+    </div>
+
+    <div class="code-box">
+      <div class="code-bar">
+        <span>ตัวอย่าง Prompt มาตรฐานสำหรับสร้าง / ปรับปรุง Component</span>
+        <button type="button" class="copy-btn" id="copyPromptBtn">คัดลอก Prompt</button>
+      </div>
+      <pre id="promptExample">[Context]
+หน้าส่งคำสั่งซื้อขายอนุพันธ์ (TFEX) บน Streaming Prototype ภาษาไทย
+
+[Tokens & Constraints]
+ใช้ Semantic Tokens เดิม (--bg, --card, --line, --text, --muted, --brand, --up, --down)
+รองรับทั้ง Dark Mode และ Light Mode ด้วยฟอนต์ Anuphan และ IBM Plex Sans Thai Looped
+
+[Component States]
+ออกแบบ Segmented Control แทน radio circle เดิม ครบทุก state:
+default, hover, checked (Long=เขียว, Short=แดง, Open/Close=สีกลาง), focus-visible, disabled
+
+[Accessibility & Edge Cases]
+- Touch target ขั้นต่ำ 44×44px และ Contrast ≥ 4.5:1 (ข้อความ) / ≥ 3:1 (กรอบ UI)
+- ซ่อน radio input แบบยังกด Tab / Arrow keys ได้
+- รองรับ prefers-reduced-motion: reduce
+
+[Output Format]
+ส่งออกเป็น Single-file HTML พร้อม CSS/JS ในตัว เพื่อนำไปขึ้น GitHub Pages และส่งต่อทีม Dev</pre>
+    </div>
+
+    <!-- Interactive Design System Validation Audit Checklist -->
+    <div class="audit-card">
+      <div class="audit-top">
+        <div>
+          <h3 style="font-size:18px;">Design System Validation Audit Checklist</h3>
+          <p style="margin:2px 0 0; font-size:13px; color:var(--muted);">ลองติ๊กตรวจสอบแต่ละข้อเพื่อดูความคืบหน้าก่อนส่งมอบงาน (Interactive)</p>
+        </div>
+        <div class="audit-count" id="auditCount">0 / 8 ผ่านแล้ว (0%)</div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="checklist" id="checklist">
+        <label class="check-item">
+          <input type="checkbox">
+          <div><strong>Color Contrast Ratio</strong><span>ข้อความ ≥ 4.5:1 และเส้นขอบ/Control ≥ 3:1</span></div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div><strong>44×44px Minimum Touch Target</strong><span>ปุ่มและตัวเลือกทั้งหมดกดง่ายบนมือถือ</span></div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div><strong>Complete Component States</strong><span>default, hover, focus-visible, active, disabled, error, loading</span></div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div><strong>Dark / Light Mode Token Parity</strong><span>สีอ่านชัดและสมดุลทั้งสองธีมโดยไม่ใช้สี hardcode</span></div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div><strong>prefers-reduced-motion Support</strong><span>ปิด animation ได้อัตโนมัติตามการตั้งค่าเครื่องผู้ใช้</span></div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div><strong>Keyboard Navigation</strong><span>รองรับ Tab / Arrow / Esc focus trap ครบถ้วน</span></div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div><strong>Token JSON &amp; Tailwind v4 Export</strong><span>พร้อมนำไปใช้ใน <code>@theme</code> ได้ทันที</span></div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div><strong>Zero Duplicate Visual Indicators</strong><span>ไม่มีสัญลักษณ์ซ้ำซ้อน (เช่น เปลี่ยน radio เดิมเป็น Segmented Control)</span></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Dev Handoff Package -->
+    <h3 style="font-size:18px; margin-bottom:14px;">Dev Handoff Package (สิ่งที่ทีม Dev ได้รับ)</h3>
+    <div class="handoff-grid">
+      <div class="handoff-card">
+        <h4>1. Semantic Tokens</h4>
+        <p>ไฟล์ <code>tokens.json</code> และ Tailwind CSS v4 <code>@theme</code> พร้อมค่าสีทั้ง Dark และ Light Mode</p>
+      </div>
+      <div class="handoff-card">
+        <h4>2. Interactive Prototype</h4>
+        <p>Standalone HTML Prototype ที่กดทดสอบ State จริง, คำนวณค่า และเช็ก Responsive ได้ทันที</p>
+      </div>
+      <div class="handoff-card">
+        <h4>3. Component Spec Matrix</h4>
+        <p>ตารางกติกาการใช้งาน, สถานะที่ต้องมี, ข้อกำหนดทศนิยม, focus order และ error handling</p>
+      </div>
+      <div class="handoff-card">
+        <h4>4. GitHub Repository Structure</h4>
+        <div class="repo-tree">portfolio-ds/
+├── index.html
+├── tokens/
+│   ├── tokens.json
+│   └── theme.css
+└── prototypes/
+    └── streaming-tfex.html</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div>© 2026 <strong>โบว์ ญาณิน</strong> · AI-Assisted Design System Portfolio</div>
+    <div class="gh-tip">💡 บันทึกไฟล์นี้เป็น <code>index.html</code> แล้วอัปโหลดขึ้น GitHub Repository เพื่อเปิด <strong>GitHub Pages</strong> ได้ทันที</div>
+  </div>
+</footer>
+
+<script>
+  // Theme Toggle (Dark default / Light)
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeBtn");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeText = document.getElementById("themeText");
+
+  themeBtn.addEventListener("click", () => {
+    const isLight = root.getAttribute("data-theme") !== "light";
+    root.setAttribute("data-theme", isLight ? "light" : "dark");
+    themeBtn.setAttribute("aria-pressed", String(!isLight));
+    themeIcon.textContent = isLight ? "☀" : "☾";
+    themeText.textContent = isLight ? "Light" : "Dark";
+  });
+
+  // Copy Prompt Example
+  const copyBtn = document.getElementById("copyPromptBtn");
+  const promptEl = document.getElementById("promptExample");
+
+  copyBtn.addEventListener("click", async () => {
+    const text = promptEl.textContent.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    const prev = copyBtn.textContent;
+    copyBtn.textContent = "✓ คัดลอกแล้ว";
+    setTimeout(() => { copyBtn.textContent = prev; }, 1600);
+  });
+
+  // Interactive Validation Audit Checklist Progress
+  const boxes = Array.from(document.querySelectorAll('#checklist input[type="checkbox"]'));
+  const auditCount = document.getElementById("auditCount");
+  const progressFill = document.getElementById("progressFill");
+
+  const updateProgress = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    const total = boxes.length;
+    const pct = Math.round((done / total) * 100);
+    auditCount.textContent = `${done} / ${total} ผ่านแล้ว (${pct}%)`;
+    progressFill.style.width = `${pct}%`;
+  };
+
+  boxes.forEach((b) => b.addEventListener("change", updateProgress));
+  updateProgress();
+</script>
+</body>
+</html>

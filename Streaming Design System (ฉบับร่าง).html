@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Streaming Design System (ฉบับร่าง)</title>
+<meta name="claude:search" content="ฉบับร่าง design system ของแอปซื้อขายหุ้น มีสี token โหมดมืดและสว่าง ตัวอักษร ระยะห่าง และ component พร้อมตรวจ contrast และลองเปลี่ยนสีแบรนด์ได้ Trading app design tokens.">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--brand:#3b5bfd;--on-brand:#fff;--canvas:#f5f5f7;--surface:#ffffff;--elevated:#e8e8ed;--border:#6b7890;--text:#1d1d1f;--muted:#55555a;--up:#0a7a3f;--down:#b42318;--flat:#8a5a00;--ceiling:#7b2cbf;--floor:#00697a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--canvas:#000000;--surface:#1c1c1e;--elevated:#2c2c2e;--border:#7687a8;--text:#f5f5f7;--muted:#a1a1a6;--up:#3ddc84;--down:#ff8585;--flat:#ffd166;--ceiling:#d6a2ff;--floor:#6ee7f2}}
+:root[data-theme=dark]{color-scheme:dark;--canvas:#000000;--surface:#1c1c1e;--elevated:#2c2c2e;--border:#7687a8;--text:#f5f5f7;--muted:#a1a1a6;--up:#3ddc84;--down:#ff8585;--flat:#ffd166;--ceiling:#d6a2ff;--floor:#6ee7f2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:"IBM Plex Sans Thai Looped","Noto Sans Thai",system-ui,sans-serif;line-height:1.65}
+h1,h2,h3,nav strong,.art{font-family:Anuphan,"IBM Plex Sans Thai Looped",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--canvas);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--canvas) 80%,transparent);backdrop-filter:blur(20px);border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent)}
+nav div{max-width:1024px;margin:auto;padding:0 20px;display:flex;gap:24px;align-items:center;overflow-x:auto;white-space:nowrap}
+nav strong{font-size:20px;margin-right:auto}
+nav a{color:var(--text);text-decoration:none;font-size:13px;padding:14px 0}
+main{max-width:1024px;margin:auto;padding:0 20px 64px}
+h1{font-size:clamp(32px,6vw,56px);line-height:1.2;letter-spacing:-.01em;max-width:17ch;margin:64px 0 16px}
+h2{font-size:clamp(26px,4vw,40px);line-height:1.25;margin:80px 0 20px}
+.lead{font-size:19px;color:var(--muted);max-width:56ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:40px}
+.tile{background:var(--surface);border-radius:24px;overflow:hidden;color:var(--text);text-decoration:none}
+.art{height:180px;display:grid;place-items:center;background:var(--elevated);font-size:56px;font-weight:700}
+.art b{width:56px;height:56px;border-radius:50%;margin-left:-10px;display:inline-block;background:var(--brand)}
+.tile p{padding:0 24px;margin:4px 0 20px;color:var(--muted)}
+.tile h3{padding:0 24px;margin:20px 0 0;font-size:22px}
+.more{color:color-mix(in srgb,var(--brand) 65%,var(--text))}
+.card{background:var(--surface);border-radius:24px;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.sw{border-radius:16px;overflow:hidden;background:var(--surface);font-size:13px}
+.sw i{display:block;height:96px}.sw span{display:block;padding:8px 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+td,th{text-align:left;padding:12px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent)}
+button,input,.btn{font:inherit;min-height:44px;border-radius:22px;border:1px solid var(--border);padding:8px 18px;background:var(--surface);color:var(--text)}
+.primary{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+textarea{width:100%;height:240px;background:var(--surface);color:var(--text);border:0;border-radius:24px;padding:20px;font:13px ui-monospace,monospace}
+
+.global{background:#1d1d1f;color:#f5f5f7;font-size:12px}
+.global div,nav div{max-width:980px}
+.global div{margin:auto;padding:0 20px;display:flex;gap:28px;align-items:center;height:44px;white-space:nowrap;overflow-x:auto}
+.global a{color:#f5f5f7;text-decoration:none}
+nav strong{font-size:21px;font-weight:600}
+nav a{font-size:12px}
+main{max-width:980px}
+h1{text-align:center;margin:80px auto 64px;max-width:20ch;font-weight:700;font-size:clamp(32px,5.5vw,48px)}
+h2{font-size:clamp(28px,4vw,40px)}
+.feature{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));background:var(--surface);border-radius:18px;overflow:hidden;margin-bottom:20px;color:var(--text);text-decoration:none}
+.feature>div{padding:40px;align-self:center}
+.feature h3{font-size:28px;margin:0 0 8px;line-height:1.25}
+.feature p{margin:0 0 12px;color:var(--muted)}
+.feature .art{height:100%;min-height:260px;padding:24px}
+.feature:nth-of-type(even) .art{order:-1}
+.more{margin:0;color:color-mix(in srgb,var(--brand) 65%,var(--text))!important}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:min(300px,80%);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.shelf a{scroll-snap-align:start;color:var(--text);text-decoration:none}
+.shelf .art{border-radius:18px;height:170px;font-size:28px;background:var(--surface)}
+.news{list-style:none;padding:0;margin:0}
+.news li{padding:20px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent)}
+footer{background:var(--surface);font-size:12px;color:var(--muted);padding:32px 20px}
+footer>div{max-width:940px;margin:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px}
+.cols a{display:block;color:var(--muted);text-decoration:none;padding:6px 0}
+.cols b{color:var(--text)}
+.seg{display:flex;gap:4px;margin-top:24px}.seg button{font-size:12px}
+[aria-pressed=true]{background:var(--text);color:var(--canvas)}
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px}
+main{padding:0 var(--s5) var(--s8)}
+h1{margin:var(--s8) auto var(--s7)}
+h2{margin:var(--s8) 0 var(--s5)}
+h3{margin:var(--s7) 0 var(--s4);font-size:22px;line-height:1.35}
+.lead{margin:0 0 var(--s5)}
+.card{padding:var(--s5)}
+.card>:first-child{margin-top:0}.card>:last-child{margin-bottom:0}
+.row{gap:var(--s3);margin:0 0 var(--s4)}
+.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);padding:var(--s2) var(--s5)}
+.grid{gap:var(--s4)}
+.sw span{padding:var(--s3) var(--s4)}
+td,th{padding:var(--s3) var(--s4);vertical-align:top}
+.feature{margin-bottom:var(--s5)}
+.feature>div{padding:var(--s6)}
+.feature h3{margin:0 0 var(--s2)}
+.feature .art{min-height:240px;padding:var(--s5)}
+.shelf{gap:var(--s4);padding-bottom:var(--s3)}
+.shelf p{margin:var(--s3) 0 0}
+.news li{padding:var(--s5) 0}
+footer{padding:var(--s7) var(--s5);margin:0}
+.seg{margin-top:var(--s5);gap:var(--s2)}
+@media (max-width:600px){main{padding:0 var(--s4) var(--s7)}h1{margin:var(--s7) auto var(--s6)}h2{margin:var(--s7) 0 var(--s4)}.card,.feature>div{padding:var(--s4)}td,th{padding:var(--s2) var(--s3)}}
+:root{--canvas:#f8fafc;--surface:#fff;--elevated:#f1f5f9;--border:#64748b;--text:#0f172a;--muted:#475569;--up:#15803d;--down:#b91c1c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--canvas:#020617;--surface:#0f172a;--elevated:#1e293b;--border:#64748b;--text:#f8fafc;--muted:#94a3b8;--up:#4ade80;--down:#f87171}}
+:root[data-theme=dark]{--canvas:#020617;--surface:#0f172a;--elevated:#1e293b;--border:#64748b;--text:#f8fafc;--muted:#94a3b8;--up:#4ade80;--down:#f87171}
+.card,.feature,.shelf .art,textarea,.sw{border-radius:16px}
+button,.btn,input{border-radius:8px}
+textarea+textarea{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="global"><div><a href="#overview"><strong>Streaming</strong></a><a href="#guidelines">แนวทาง</a><a href="#components">Components</a><a href="#tokens">Resources</a><a href="https://claude.ai/artifact/SrEech8NyYGQ338xhqWpsi" target="_blank" rel="noopener">Prototype</a></div></div>
+<nav aria-label="Design"><div><strong>Design</strong><a href="#overview">ภาพรวม</a><a href="#news">มีอะไรใหม่</a><a href="#guidelines">แนวทาง</a><a href="#tokens">Resources</a></div></nav>
+<main id="overview">
+<h1>ออกแบบแอปซื้อขายที่ชัดเจนและมั่นใจได้บน Streaming</h1>
+<a class="feature" href="#guidelines"><div><h3>แนวทางการออกแบบ</h3><p>สี ตัวอักษร ระยะห่าง และกติกาของ component ฉบับร่าง</p><p class="more">อ่านแนวทาง</p></div><div class="art" aria-hidden="true">Aa</div></a>
+<a class="feature" href="#tokens"><div><h3>Design resources</h3><p>Token แบบ JSON สำหรับส่งต่อให้นักพัฒนา</p><p class="more">ดู token</p></div><div class="art" aria-hidden="true">{ }</div></a>
+<a class="feature" href="https://claude.ai/artifact/SrEech8NyYGQ338xhqWpsi"><div><h3>Prototype ส่งคำสั่งซื้อขาย</h3><p>ลองตั้งแต่ดูราคาจนถึงยืนยันคำสั่ง ด้วยข้อมูลสมมติ</p><p class="more">เปิด prototype</p></div><div class="art" aria-hidden="true"><span class="btn primary">ตรวจสอบคำสั่ง</span></div></a>
+<h2 id="components">สำรวจ components</h2><div class="shelf"><a href="#rules"><div class="art" aria-hidden="true"><span class="btn primary">ซื้อ</span></div><p><strong>ปุ่ม</strong></p></a><a href="#rules"><div class="art" aria-hidden="true"><span class="btn">35.25</span></div><p><strong>ช่องกรอกราคา</strong></p></a><a href="#rules"><div class="art" aria-hidden="true"><span style="color:var(--up)">▲ +1.25</span></div><p><strong>ราคาตลาด</strong></p></a><a href="#rules"><div class="art" aria-hidden="true"><span class="btn">✓ จับคู่แล้ว</span></div><p><strong>สถานะคำสั่ง</strong></p></a></div><h2 id="news">มีอะไรใหม่</h2><ul class="news"><li><strong>สีหลักใหม่ #3B5BFD</strong><br>สดและสว่างขึ้น ยังเป็นสีชั่วคราว</li><li><strong>จัดหน้าใหม่</strong><br>เข้าถึงแนวทาง component และ token ได้จากหน้าเดียว</li></ul>
+<h2 id="guidelines">แนวทาง</h2>
+<p class="lead">สำหรับแอปซื้อขายหุ้นและ TFEX สีแบรนด์ยังไม่ใช่ CI</p>
+<h3 id="colors">สี</h3>
+<div class="card row">
+<label for="pick">สีแบรนด์</label><input type="color" id="pick" value="#3b5bfd">
+<button id="mode">สลับมืด/สว่าง</button>
+</div>
+
+<h3>สีแบรนด์</h3>
+<div class="grid" id="scale"></div>
+
+<h3>สีตามหน้าที่</h3>
+<div class="card scroll"><table><thead><tr><th>Token</th><th>ใช้กับ</th><th>ค่า</th><th>Contrast บน surface</th></tr></thead><tbody id="sem"></tbody></table></div>
+
+<h2 id="type">ตัวอักษรและพื้นฐาน</h2>
+<div class="card">
+<div style="font-size:32px;font-weight:700">35.25 <small>display 32/40</small></div>
+<div style="font-size:24px;font-weight:700">พอร์ตของฉัน <small>title 24/32</small></div>
+<div>ข้อความหลัก <small>body 16/24</small></div>
+<div style="font-size:14px">ข้อมูลในตาราง 1,234.5000 <small>data 14/20</small></div>
+<div style="font-size:12px;color:var(--muted)">คำอธิบาย <small>caption 12/16</small></div>
+<p>หัวเรื่อง: Anuphan · เนื้อหาและตัวเลข: IBM Plex Sans Thai Looped ตัวเลขกว้างเท่ากัน<br>ระยะห่าง: 4, 8, 12, 16, 24, 32 · มุมโค้ง: 8 (ปุ่ม), 12 (การ์ด) · ปุ่มกดอย่างน้อย 44×44 · เคลื่อนไหว 150–250ms และปิดได้ตาม reduced motion</p>
+</div>
+
+<h2>สถานะของ component</h2>
+<div class="card">
+<div class="row"><button class="primary">ปุ่มหลัก</button><button>ปุ่มรอง</button><button disabled>ใช้ไม่ได้</button><button class="primary" aria-busy="true" disabled>กำลังส่ง…</button></div>
+<div class="row"><label for="px">ราคา</label><input id="px" value="35.25" inputmode="decimal"><span style="color:var(--down)">⚠ ตัวอย่าง error: ราคาเกินช่วงซื้อขาย</span></div>
+<div class="row"><span style="color:var(--up)">▲ +1.25 ขึ้น</span><span style="color:var(--down)">▼ -0.30 ลง</span><span style="color:var(--flat)">● 0.00 คงที่</span><span style="color:var(--ceiling)">⤒ Ceiling</span><span style="color:var(--floor)">⤓ Floor</span></div>
+<div class="row"><span class="btn">⏳ รอจับคู่</span><span class="btn">◐ จับคู่บางส่วน</span><span class="btn">✓ จับคู่แล้ว</span><span class="btn">✕ ยกเลิก</span></div>
+</div>
+
+<h3 id="rules">กติกาของแต่ละ component</h3>
+<div class="card scroll"><table><thead><tr><th>Component</th><th>สถานะที่ต้องมี</th><th>ข้อกำหนด</th></tr></thead><tbody>
+<tr><td>Text / Price Input</td><td>default, focus, error, disabled</td><td>label ค้างเสมอ, ทศนิยม 4 ตำแหน่ง</td></tr>
+<tr><td>Dropdown</td><td>เปิด, ค้นหา, ไม่พบ</td><td>พิมพ์ค้นหาด้วยคีย์บอร์ดได้</td></tr>
+<tr><td>Data Table</td><td>loading, ว่าง, error, ข้อมูลล่าช้า</td><td>sticky header, เลื่อนแนวนอน</td></tr>
+<tr><td>Order Ticket</td><td>ซื้อ, ขาย, ตรวจสอบ, ส่งไม่สำเร็จ</td><td>ลำดับ focus ชัด, ยืนยันก่อนส่ง</td></tr>
+<tr><td>Modal / Tooltip</td><td>เปิด, ปิด</td><td>Esc ปิดได้, modal กัก focus</td></tr>
+<tr><td>Tabs</td><td>เลือก, ไม่เลือก, focus</td><td>เลื่อนด้วยปุ่มลูกศร</td></tr>
+<tr><td>Toast / Badge</td><td>สำเร็จ, เตือน, ผิดพลาด</td><td>มีไอคอนและข้อความ, role="status"</td></tr>
+<tr><td>Chart</td><td>loading, ว่าง, error</td><td>มีข้อความสรุปแทนกราฟ</td></tr>
+</tbody></table></div>
+
+<h2 id="tokens">Token</h2>
+<textarea id="json" readonly aria-label="Design tokens JSON"></textarea>
+<textarea id="tw" readonly aria-label="Tailwind theme"></textarea>
+<p>ระยะห่างตรงกับคลาส Tailwind: 4=1, 8=2, 12=3, 16=4, 24=6, 32=8, 48=12, 64=16 · ปุ่ม rounded-lg · การ์ด rounded-2xl</p>
+</main>
+<footer><div><div class="cols"><div><b>แนวทาง</b><a href="#colors">สี</a><a href="#type">ตัวอักษร</a><a href="#rules">Components</a></div><div><b>Resources</b><a href="#tokens">Design tokens</a><a href="https://claude.ai/artifact/SrEech8NyYGQ338xhqWpsi" target="_blank" rel="noopener">Prototype</a></div></div>
+<div class="seg" role="group" aria-label="ธีม"><button data-t="light">Light</button><button data-t="dark">Dark</button><button data-t="" aria-pressed="true">Auto</button></div>
+<p>ฉบับร่างเพื่อใช้ออกแบบ ไม่ใช่เอกสารทางการของ Settrade</p></div></footer>
+<script>
+const $=id=>document.getElementById(id),root=document.documentElement;
+const tokens=[["canvas","พื้นหลังแอป"],["surface","การ์ด ตาราง"],["elevated","ปุ่มรอง เมนู"],["border","เส้นขอบ"],["text","ข้อความหลัก"],["muted","ข้อความรอง"],["brand","ปุ่มหลัก focus"],["up","ราคาขึ้น"],["down","ราคาลง"],["flat","ราคาคงที่"],["ceiling","ราคาเพดาน"],["floor","ราคาพื้น"]];
+const scale=[[50,8,"white"],[100,18,"white"],[300,55,"white"],[500,100,"white"],[700,70,"black"],[900,40,"black"]];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const hex=a=>"#"+a.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+const lum=h=>{const [r,g,b]=rgb(h).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05)};
+function render(){
+  const brand=$("pick").value;
+  root.style.setProperty("--brand",brand);
+  root.style.setProperty("--on-brand",ratio(brand,"#ffffff")>=ratio(brand,"#000000")?"#ffffff":"#000000");
+  const css=getComputedStyle(root),val=n=>css.getPropertyValue("--"+n).trim();
+  const prim={};
+  $("scale").innerHTML=scale.map(([n,p,m])=>{const c=hex(rgb(brand).map(v=>v*p/100+(m==="white"?255:0)*(1-p/100)));prim["brand-"+n]=c;return `<div class="sw"><i style="background:${c}"></i><span>brand/${n}<br>${c}</span></div>`}).join("");
+  const sem={};
+  $("sem").innerHTML=tokens.map(([n,use])=>{
+    const v=val(n);sem[n]=v;
+    const r=ratio(v,val("surface")),need=["border","brand"].includes(n)?3:4.5;
+    const check=["canvas","surface","elevated"].includes(n)?"พื้นหลัง":`${r.toFixed(2)}:1 ${r>=need?"✓ ผ่าน":"✕ ไม่ผ่าน"} (${need}:1)`;
+    return `<tr><td>${n}</td><td>${use}</td><td><span style="display:inline-block;width:16px;height:16px;background:${v};border:1px solid var(--border)"></span> ${v}</td><td>${check}</td></tr>`;
+  }).join("");
+  $("json").value=JSON.stringify({primitive:prim,semantic:sem,space:[4,8,12,16,24,32],radius:{control:8,card:16}},null,2);
+  $("tw").value="/* Tailwind CSS v4, ค่าของธีมที่เห็นอยู่ */\n@import \"tailwindcss\";\n@theme {\n"+Object.entries(prim).map(([k,v])=>`  --color-${k}: ${v};`).concat(Object.entries(sem).map(([k,v])=>`  --color-${k==="text"?"content":k}: ${v};`)).join("\n")+"\n}";
+}
+$("pick").oninput=render;
+$("mode").onclick=()=>{const dark=getComputedStyle(root).colorScheme==="dark";root.dataset.theme=dark?"light":"dark";render()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
+new MutationObserver(render).observe(root,{attributeFilter:["data-theme"]});
+render();
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{b.dataset.t?root.dataset.theme=b.dataset.t:root.removeAttribute("data-theme");document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+</script>
+</body>
+</html>
